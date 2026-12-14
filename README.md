@@ -133,6 +133,8 @@ $env:DATABASE_PATH = "data/database.encrypted.db"
 
 `relay` 同一時間只能在一個 profile 啟用，避免多個 bot 同時處理同一批中繼事件。
 
+每個 profile 的啟動與執行互相隔離。若某個 profile 因缺少特權 Intent、Token 無效或未設定、Cog 載入失敗等原因無法啟動或中途停止，只有該 profile 會停止，其他 profile 繼續運作；程式會等待最多 30 秒，透過仍在運作且已就緒的 Bot 私訊通知啟用 `notifications` 的 bot 管理員。所有 profile 都停止時程式才會結束（有失敗時 exit code 為 1）。Discord 權限不足（例如缺少發送訊息權限）屬於個別操作失敗，不會讓 Bot 離線。
+
 `features` 使用大分類控制 Cog 載入，所有功能預設都是 `false`，需要的模組必須在各 profile 中明確啟用。`relay`、`commands`、`admin` 是全域功能；`moderation` 依全域 Showcase Guard 設定執行；`keywords`、`scheduler` 則依單服設定決定是否執行。
 
 > `commands` 目前載入 `ping` 與 `/privacy`。`admin` 提供與 relay 無關的 JSON 訊息控制（`!msg` 系列）；relay 管理指令（`!reload`、`!announce`、`!relaylist`）會隨 `relay` feature 一起載入，因此只有在啟用 relay 的 profile 上可用。

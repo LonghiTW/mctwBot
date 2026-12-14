@@ -70,6 +70,12 @@ $env:DATABASE_ENCRYPTION_KEY = "<從祕密管理器載入>"
 5. 在 **App Directory / Verification** 或審核表單中，依 `PRIVACY_POLICY.md` 回覆各 intent 的用途。
 6. 設定 `PRIVACY_POLICY_URL` 環境變數，讓 `/privacy` 指令回覆相同網址，並在 Bot 的說明/關於中提供支援與回報管道。
 
+### 2.1 多 Bot profile 的故障隔離
+
+每個 profile 獨立啟動與監督。單一 profile 因缺少特權 Intent（Gateway 4014）、Token 無效或未設定、Cog 載入失敗等原因停止時，其他 profile 不受影響；程式會等待最多 30 秒讓其他 profile 就緒，再經由仍在運作的 Bot 私訊通知 bot 管理員，並在日誌記錄 `[profile-id] Bot stopped`。只有全部 profile 都停止時服務才會結束（有失敗時 exit code 為 1）。
+
+> 缺少 Token 環境變數不再於啟動時中止全部 Bot，而是只停止該 profile。請查看日誌或管理員通知補上設定。
+
 ## 3. 公開隱私權政策
 
 1. 以 `PRIVACY_POLICY.md` 為底稿，確認已填入營運者、聯絡方式與服務商資訊。

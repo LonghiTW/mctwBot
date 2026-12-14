@@ -45,7 +45,6 @@ def validate_bot_profiles(profiles: list[BotProfile]) -> None:
     if not profiles:
         raise RuntimeError("No bot profiles configured.")
 
-    missing = []
     relay_profiles = []
     seen_ids = set()
     for profile in profiles:
@@ -53,15 +52,11 @@ def validate_bot_profiles(profiles: list[BotProfile]) -> None:
             raise RuntimeError(f"Duplicate bot profile id: {profile.id}")
         seen_ids.add(profile.id)
 
-        if not profile.token:
-            missing.append(profile.token_env)
         if profile.features.get("relay", False):
             relay_profiles.append(profile.id)
 
-    if missing:
-        names = ", ".join(sorted(set(missing)))
-        raise RuntimeError(f"Missing: {names}. Copy .env.example to .env.")
-
+    # A missing token is handled per profile at startup, so one misconfigured
+    # bot does not prevent the others from running.
     if len(relay_profiles) > 1:
         names = ", ".join(relay_profiles)
         raise RuntimeError(f"Only one bot profile may enable relay: {names}")
